@@ -9,8 +9,8 @@
     <div class="absolute -bottom-32 -left-24 h-96 w-96 rounded-full bg-burgundy-700/40 blur-3xl"></div>
     <div class="relative flex h-full flex-col justify-between p-12">
       <a href="{{ route('landing') }}" class="flex items-center gap-2.5">
-        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-cream text-maroon font-display text-xl font-semibold">P</span>
-        <span class="font-display text-2xl font-semibold text-cream">Pustaka</span>
+        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-cream text-maroon font-display text-xl font-semibold">LH</span>
+        <span class="font-display text-2xl font-semibold text-cream">LibHub</span>
       </a>
       <div>
         <h2 class="font-display text-4xl font-semibold leading-tight text-cream">Jadi anggota,<br>mulai meminjam.</h2>

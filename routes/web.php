@@ -13,9 +13,13 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LoanController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\Auth\OtpController;
+use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Member\PaymentController;
 // ---------------- Public ----------------
 Route::get('/', [LandingController::class, 'index'])->name('landing');
+Route::post('/payment/webhook', [PaymentController::class, 'webhook'])->name('payment.webhook');
+Route::get('/payment/finish/{booking}', [PaymentController::class, 'finish'])->name('payment.finish');
 
 // ---------------- Auth ----------------
 Route::middleware('guest')->group(function () {
@@ -23,7 +27,16 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
-
+    Route::get('/verify-otp', [OtpController::class, 'show'])->name('otp.show');
+    Route::post('/verify-otp', [OtpController::class, 'verify'])->name('otp.verify');
+    Route::post('/verify-otp/resend', [OtpController::class, 'resend'])->name('otp.resend');
+    Route::get('/forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendOtp'])->name('password.email');
+    Route::get('/reset-password/otp', [PasswordResetController::class, 'showOtp'])->name('password.otp');
+    Route::post('/reset-password/otp', [PasswordResetController::class, 'verifyOtp'])->name('password.otp.verify');
+    Route::post('/reset-password/otp/resend', [PasswordResetController::class, 'resendOtp'])->name('password.otp.resend');
+    Route::get('/reset-password', [PasswordResetController::class, 'showReset'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->name('password.update');
     // Login dengan Google (placeholder)
     Route::get('/auth/google', [GoogleController::class, 'redirect'])->name('google.redirect');
     Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->name('google.callback');
@@ -40,6 +53,7 @@ Route::middleware(['auth', 'role:anggota'])->prefix('member')->name('member.')->
     Route::get('/bookings', [BookingController::class, 'index'])->name('bookings');
     Route::patch('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('booking.cancel');
     Route::get('/loans', [MemberLoanController::class, 'index'])->name('loans');
+    Route::get('/booking/{booking}/pay', [BookingController::class, 'pay'])->name('booking.pay');
 });
 
 // ---------------- Admin ----------------

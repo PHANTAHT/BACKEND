@@ -21,12 +21,17 @@ class GoogleBooksService
         return $this->firstResult('isbn:' . $isbn);
     }
 
-    public function search(string $query): array
+   public function search(string $query, int $maxResults = 12, int $startIndex = 0): array
     {
-        $response = Http::timeout(10)->get($this->endpoint, [
+        $params = array_filter([
             'q' => $query,
-            'maxResults' => 12,
-        ]);
+            'maxResults' => min($maxResults, 40),
+            'startIndex' => $startIndex,
+            'printType' => 'books',
+            'key' => config('services.google_books.key'),
+        ], fn ($v) => $v !== null && $v !== '');
+
+        $response = Http::timeout(15)->get($this->endpoint, $params);
 
         if (! $response->ok()) return [];
 

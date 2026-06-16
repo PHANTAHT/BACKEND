@@ -10,8 +10,8 @@
     <div class="absolute -bottom-32 -left-24 h-96 w-96 rounded-full bg-burgundy-700/40 blur-3xl"></div>
     <div class="relative flex h-full flex-col justify-between p-12">
       <a href="{{ route('landing') }}" class="flex items-center gap-2.5">
-        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-cream text-maroon font-display text-xl font-semibold">P</span>
-        <span class="font-display text-2xl font-semibold text-cream">Pustaka</span>
+        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-cream text-maroon font-display text-xl font-semibold">LH</span>
+        <span class="font-display text-2xl font-semibold text-cream">LibHub</span>
       </a>
       <div>
         <h2 class="font-display text-4xl font-semibold leading-tight text-cream">Selamat datang kembali.</h2>
@@ -55,7 +55,10 @@
           @error('email')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
         </div>
         <div>
-          <label class="mb-1.5 block text-sm font-medium text-maroon">Kata sandi</label>
+          <div class="mb-1.5 flex items-center justify-between">
+            <label class="block text-sm font-medium text-maroon">Kata sandi</label>
+            <a href="{{ route('password.request') }}" class="text-xs font-semibold text-burgundy hover:underline">Lupa kata sandi?</a>
+          </div>
           <input type="password" name="password" required
                  class="w-full rounded-xl border border-maroon/15 bg-white px-4 py-2.5 text-sm focus:border-burgundy focus:ring-2 focus:ring-burgundy/20 focus:outline-none">
         </div>

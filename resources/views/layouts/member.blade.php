@@ -61,6 +61,6 @@
   @include('partials.flash')
   @yield('content')
 </main>
-
+@stack('scripts')
 </body>
 </html>

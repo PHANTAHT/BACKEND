@@ -55,18 +55,27 @@ class LoanController extends Controller
         }
 
         DB::transaction(function () use ($booking) {
+            $jumlah = 1;
+
+            $pinjam  = $booking->tanggal_booking ?? now();
+            $kembali = $booking->tanggal_rencana_kembali
+                ?? $pinjam->copy()->addDays((int) config('perpustakaan.durasi_pinjam'));
+
+            $durasi = max(1, $pinjam->diffInDays($kembali));
+
+            $biayaSewa = $jumlah * $durasi * (int) config('perpustakaan.harga_sewa_per_hari');
+            $deposit   = $jumlah * (int) config('perpustakaan.deposit_per_buku');
+
             $loan = Loan::create([
                 'user_id' => $booking->user_id,
-                'tanggal_pinjam' => now(),
-                'tanggal_tenggat' => now()->addDays(config('perpustakaan.durasi_pinjam')),
+                'tanggal_pinjam' => $pinjam,
+                'tanggal_tenggat' => $kembali,
                 'status' => 'dipinjam',
+                'biaya_sewa' => $biayaSewa,
+                'deposit' => $deposit,
             ]);
 
-            $loan->items()->create([
-                'book_id' => $booking->book_id,
-                'jumlah' => 1,
-            ]);
-
+            $loan->items()->create(['book_id' => $booking->book_id, 'jumlah' => 1]);
             $booking->book->decrement('stok');
             $booking->update(['status' => 'completed']);
         });
@@ -84,39 +93,46 @@ class LoanController extends Controller
         }
 
         DB::transaction(function () use ($loan) {
+            $jumlah   = $loan->jumlahBuku();
             $lateDays = $loan->lateDays();
-            $denda = $lateDays * (int) config('perpustakaan.denda_per_hari');
+            $denda    = $lateDays * $jumlah * (int) config('perpustakaan.denda_per_hari');
+
+            $deposit        = (float) $loan->deposit;
+            $potongan       = min($denda, $deposit);          // denda dipotong dari deposit
+            $depositKembali = $deposit - $potongan;
+            $kekurangan     = max(0, $denda - $deposit);      // kalau denda > deposit
 
             $loan->update([
                 'tanggal_kembali' => now(),
                 'status' => 'kembali',
                 'denda' => $denda,
+                'deposit_dikembalikan' => $depositKembali,
             ]);
 
-            if ($lateDays > 0) {
+            if ($denda > 0) {
                 Fine::updateOrCreate(
                     ['loan_id' => $loan->id],
                     [
                         'hari_terlambat' => $lateDays,
                         'total_denda' => $denda,
-                        'status_bayar' => 'belum',
+                        // lunas otomatis kalau terpotong penuh dari deposit
+                        'status_bayar' => $kekurangan > 0 ? 'belum' : 'lunas',
                     ]
                 );
             }
 
-            // Kembalikan stok
             foreach ($loan->items as $item) {
                 $item->book?->increment('stok', $item->jumlah);
             }
         });
 
         $msg = $loan->denda > 0
-            ? 'Buku dikembalikan. Terlambat — denda Rp ' . number_format($loan->denda, 0, ',', '.') . ' dicatat.'
-            : 'Buku dikembalikan tepat waktu.';
+            ? 'Dikembalikan (telat). Denda Rp ' . number_format($loan->denda, 0, ',', '.')
+                . ' dipotong dari deposit. Sisa deposit dikembalikan Rp ' . number_format($loan->deposit_dikembalikan, 0, ',', '.') . '.'
+            : 'Dikembalikan tepat waktu. Deposit Rp ' . number_format($loan->deposit_dikembalikan, 0, ',', '.') . ' dikembalikan penuh.';
 
         return back()->with('status', $msg);
     }
-
     public function payFine(Fine $fine)
     {
         $fine->update(['status_bayar' => 'lunas']);

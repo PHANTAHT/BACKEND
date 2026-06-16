@@ -59,18 +59,63 @@
       </div>
 
       @if($book->availableStock() > 0)
-        <form method="POST" action="{{ route('member.booking.store', $book) }}" class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
+        @php
+          $hargaSewa = (int) config('perpustakaan.harga_sewa_per_hari');
+          $depositPerBuku = (int) config('perpustakaan.deposit_per_buku');
+          $maksHari = (int) config('perpustakaan.maks_hari_pinjam');
+          $today = now()->toDateString();
+          $besok = now()->addDay()->toDateString();
+        @endphp
+        <form method="POST" action="{{ route('member.booking.store', $book) }}" class="mt-4 space-y-4">
           @csrf
-          <div class="flex-1">
-            <label class="mb-1.5 block text-sm font-medium text-maroon">Tanggal rencana pengambilan</label>
-            <input type="date" name="tanggal_booking" required min="{{ now()->toDateString() }}" value="{{ now()->toDateString() }}"
-                   class="w-full rounded-xl border border-maroon/15 bg-white px-4 py-2.5 text-sm focus:border-burgundy focus:ring-2 focus:ring-burgundy/20 focus:outline-none">
-            @error('tanggal_booking')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label class="mb-1.5 block text-sm font-medium text-maroon">Tanggal pengambilan</label>
+              <input type="date" name="tanggal_booking" id="tglPinjam" required min="{{ $today }}" value="{{ old('tanggal_booking', $today) }}"
+                     class="w-full rounded-xl border border-maroon/15 bg-white px-4 py-2.5 text-sm focus:border-burgundy focus:ring-2 focus:ring-burgundy/20 focus:outline-none">
+              @error('tanggal_booking')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+            </div>
+            <div>
+              <label class="mb-1.5 block text-sm font-medium text-maroon">Tanggal pengembalian</label>
+              <input type="date" name="tanggal_kembali" id="tglKembali" required min="{{ $besok }}" value="{{ old('tanggal_kembali', $besok) }}"
+                     class="w-full rounded-xl border border-maroon/15 bg-white px-4 py-2.5 text-sm focus:border-burgundy focus:ring-2 focus:ring-burgundy/20 focus:outline-none">
+              @error('tanggal_kembali')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+            </div>
           </div>
-          <button class="rounded-xl bg-burgundy px-6 py-2.5 text-sm font-semibold text-cream shadow-card hover:bg-burgundy-700 transition">
+
+          <div class="rounded-xl border border-sand bg-white px-4 py-3 text-sm">
+            <div class="flex justify-between text-ink/60"><span>Lama pinjam</span><span id="estDurasi">– hari</span></div>
+            <div class="flex justify-between text-ink/60"><span>Sewa (Rp {{ number_format($hargaSewa,0,',','.') }}/hari)</span><span id="estSewa">–</span></div>
+            <div class="flex justify-between text-ink/60"><span>Deposit (jaminan)</span><span>Rp {{ number_format($depositPerBuku,0,',','.') }}</span></div>
+            <div class="mt-2 flex justify-between border-t border-sand pt-2 font-semibold text-maroon"><span>Total bayar di awal</span><span id="estTotal">–</span></div>
+            <p class="mt-1 text-xs text-ink/40">Deposit dikembalikan saat buku dibalikin (dipotong denda bila telat). Maks. pinjam {{ $maksHari }} hari.</p>
+          </div>
+
+          <button class="w-full rounded-xl bg-burgundy px-6 py-2.5 text-sm font-semibold text-cream shadow-card hover:bg-burgundy-700 transition sm:w-auto">
             Booking sekarang
           </button>
         </form>
+
+        <script>
+          (function () {
+            const harga = {{ $hargaSewa }}, deposit = {{ $depositPerBuku }};
+            const pinjam = document.getElementById('tglPinjam');
+            const kembali = document.getElementById('tglKembali');
+            const fmt = n => 'Rp ' + n.toLocaleString('id-ID');
+            function hitung() {
+              const a = new Date(pinjam.value), b = new Date(kembali.value);
+              let hari = Math.round((b - a) / 86400000);
+              if (!hari || hari < 1) hari = 0;
+              const sewa = harga * hari, total = sewa + deposit;
+              document.getElementById('estDurasi').textContent = hari ? hari + ' hari' : '– hari';
+              document.getElementById('estSewa').textContent = hari ? fmt(sewa) : '–';
+              document.getElementById('estTotal').textContent = hari ? fmt(total) : '–';
+            }
+            pinjam.addEventListener('change', () => { kembali.min = pinjam.value; hitung(); });
+            kembali.addEventListener('change', hitung);
+            hitung();
+          })();
+        </script>
       @else
         <p class="mt-4 rounded-xl bg-white px-4 py-3 text-sm text-ink/50">Booking dinonaktifkan karena stok tidak tersedia.</p>
       @endif

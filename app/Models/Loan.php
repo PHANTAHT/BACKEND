@@ -12,6 +12,7 @@ class Loan extends Model
     protected $fillable = [
         'user_id', 'tanggal_pinjam', 'tanggal_tenggat',
         'tanggal_kembali', 'status', 'denda',
+        'biaya_sewa', 'deposit', 'deposit_dikembalikan',
     ];
 
     protected $casts = [
@@ -19,6 +20,9 @@ class Loan extends Model
         'tanggal_tenggat' => 'date',
         'tanggal_kembali' => 'date',
         'denda' => 'decimal:2',
+        'biaya_sewa' => 'decimal:2',
+        'deposit' => 'decimal:2',
+        'deposit_dikembalikan' => 'decimal:2',
     ];
 
     public function user(): BelongsTo { return $this->belongsTo(User::class); }
@@ -37,5 +41,14 @@ class Loan extends Model
         if (! $this->tanggal_tenggat) return 0;
         $end = $this->tanggal_kembali ?? now();
         return $end->lte($this->tanggal_tenggat) ? 0 : $this->tanggal_tenggat->diffInDays($end);
+    }
+    public function jumlahBuku(): int
+    {
+        return (int) $this->items->sum('jumlah') ?: 1;
+    }
+
+    public function totalAwal(): float
+    {
+        return (float) $this->biaya_sewa + (float) $this->deposit;
     }
 }

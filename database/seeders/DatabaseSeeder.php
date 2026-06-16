@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Book;
 use App\Models\Category;
 use App\Models\User;
+use App\Services\GoogleBooksService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -27,17 +28,15 @@ class DatabaseSeeder extends Seeder
         );
 
         // ---------------- Akun Anggota contoh ----------------
-        $anggota = [
-            ['Sean Vandana Sanjaya', 'sean@pustaka.test', '081211111111'],
-            ['Robert Leonardo Sanjaya', 'robert@pustaka.test', '081222222222'],
-            ['Nelson Susanto', 'nelson@pustaka.test', '081233333333'],
-        ];
-        foreach ($anggota as [$nama, $email, $telp]) {
+        foreach ([
+            ['Sean Vandana Sanjaya', 'sean@pustaka.test'],
+            ['Robert Leonardo Sanjaya', 'robert@pustaka.test'],
+            ['Nelson Susanto', 'nelson@pustaka.test'],
+        ] as [$nama, $email]) {
             User::updateOrCreate(
                 ['email' => $email],
                 [
                     'nama_lengkap' => $nama,
-                    'no_telp' => $telp,
                     'alamat' => 'Surabaya',
                     'role' => 'anggota',
                     'status_keanggotaan' => 'aktif',
@@ -47,55 +46,81 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        // ---------------- Kategori ----------------
-        $kategori = [
-            'Fiksi' => 'Novel dan cerita rekaan',
-            'Non-Fiksi' => 'Buku berbasis fakta',
-            'Sains' => 'Ilmu pengetahuan & teknologi',
-            'Sejarah' => 'Peristiwa masa lampau',
-            'Anak' => 'Bacaan untuk anak-anak',
-        ];
-        $cats = [];
-        foreach ($kategori as $nama => $desk) {
-            $cats[$nama] = Category::updateOrCreate(
-                ['nama_kategori' => $nama],
-                ['deskripsi' => $desk]
-            );
-        }
+        // ---------------- Kategori + Buku dari Google Books API ----------------
+        $service = app(GoogleBooksService::class);
 
-        // ---------------- Buku ----------------
-        // Cover diambil otomatis dari Open Library berdasarkan ISBN.
-        $cover = fn ($isbn) => "https://covers.openlibrary.org/b/isbn/{$isbn}-L.jpg";
-        $books = [
-            ['Laskar Pelangi', 'Andrea Hirata', 'Bentang Pustaka', 2005, '9789793062792', 'Fiksi', 529, 'Kisah inspiratif sepuluh anak dari keluarga miskin di Belitung yang berjuang untuk mendapatkan pendidikan.'],
-            ['Bumi Manusia', 'Pramoedya Ananta Toer', 'Lentera Dipantara', 1980, '9789799731234', 'Fiksi', 535, 'Roman sejarah tentang Minke, pemuda pribumi di masa kolonial Hindia Belanda.'],
-            ['Atomic Habits', 'James Clear', 'Avery', 2018, '9780735211292', 'Non-Fiksi', 320, 'Panduan praktis membangun kebiasaan baik dan menghilangkan kebiasaan buruk lewat perubahan kecil.'],
-            ['Sapiens', 'Yuval Noah Harari', 'Harper', 2015, '9780062316097', 'Sejarah', 443, 'Sejarah singkat umat manusia dari zaman batu hingga era modern.'],
-            ['A Brief History of Time', 'Stephen Hawking', 'Bantam', 1988, '9780553380163', 'Sains', 212, 'Penjelasan tentang kosmologi, lubang hitam, dan asal usul alam semesta untuk pembaca awam.'],
-            ['Cosmos', 'Carl Sagan', 'Random House', 1980, '9780345539434', 'Sains', 396, 'Perjalanan menjelajahi alam semesta dan tempat manusia di dalamnya.'],
-            ['Filosofi Teras', 'Henry Manampiring', 'Kompas', 2018, '9786024812583', 'Non-Fiksi', 320, 'Pengantar filsafat Stoa untuk mengelola emosi dan hidup lebih tenang.'],
-            ['The Little Prince', 'Antoine de Saint-Exupery', 'Gallimard', 1943, '9780156012195', 'Anak', 96, 'Dongeng filosofis tentang seorang pangeran kecil dari planet lain.'],
-            ['Harry Potter and the Philosophers Stone', 'J.K. Rowling', 'Bloomsbury', 1997, '9780747532699', 'Fiksi', 223, 'Petualangan Harry Potter di tahun pertamanya di sekolah sihir Hogwarts.'],
-            ['Educated', 'Tara Westover', 'Random House', 2018, '9780399590504', 'Non-Fiksi', 334, 'Memoar tentang perjuangan meraih pendidikan dari keluarga yang menolak sekolah formal.'],
-            ['The Pragmatic Programmer', 'Andrew Hunt', 'Addison-Wesley', 1999, '9780201616224', 'Sains', 352, 'Kumpulan praktik terbaik dalam pengembangan perangkat lunak.'],
-            ['Pulang', 'Tere Liye', 'Republika', 2015, '9786020822129', 'Fiksi', 400, 'Kisah Bujang, seorang tukang pukul yang mencari arti pulang.'],
+        $map = [
+            'Fiksi'     => 'subject:fiction',
+            'Sains'     => 'subject:science',
+            'Teknologi' => 'subject:computers',
+            'Sejarah'   => 'subject:history',
+            'Bisnis'    => 'subject:business',
+            'Psikologi' => 'subject:psychology',
+            'Filsafat'  => 'subject:philosophy',
+            'Anak'      => 'subject:juvenile',
         ];
 
-        foreach ($books as [$judul, $pengarang, $penerbit, $tahun, $isbn, $kat, $hal, $sinopsis]) {
-            Book::updateOrCreate(
-                ['isbn' => $isbn],
-                [
-                    'judul' => $judul,
-                    'pengarang' => $pengarang,
-                    'penerbit' => $penerbit,
-                    'tahun_terbit' => $tahun,
-                    'stok' => rand(2, 6),
-                    'jumlah_halaman' => $hal,
-                    'sinopsis' => $sinopsis,
-                    'category_id' => $cats[$kat]->id ?? null,
-                    'foto_sampul' => $cover($isbn),
-                ]
+        $perKategori = 120;  // jumlah buku per kategori (ubah sesuai selera)
+        $pageSize    = 40;   // maksimal per request Google
+        $seen = [];
+        $totalBuku = 0;
+
+        foreach ($map as $namaKategori => $query) {
+            $kategori = Category::updateOrCreate(
+                ['nama_kategori' => $namaKategori],
+                ['deskripsi' => "Koleksi buku bertema {$namaKategori}"]
             );
+
+            $this->command->info("Mengambil buku '{$namaKategori}'...");
+
+            for ($start = 0; $start < $perKategori; $start += $pageSize) {
+                $hasil = $service->search($query, $pageSize, $start);
+                if (empty($hasil)) break;
+
+                foreach ($hasil as $data) {
+                    if (empty($data['judul'])) continue;
+
+                    $key = $data['isbn'] ?: strtolower($data['judul'] . '|' . ($data['pengarang'] ?? ''));
+                    if (isset($seen[$key])) continue;
+                    $seen[$key] = true;
+
+                    Book::create([
+                        'judul'          => $data['judul'],
+                        'pengarang'      => $data['pengarang'] ?? 'Tidak diketahui',
+                        'penerbit'       => $data['penerbit'] ?? null,
+                        'tahun_terbit'   => $data['tahun_terbit'] ?? null,
+                        'isbn'           => $data['isbn'] ?? null,
+                        'sinopsis'       => $data['sinopsis'] ?? null,
+                        'jumlah_halaman' => $data['jumlah_halaman'] ?? null,
+                        'foto_sampul'    => $data['foto_sampul'] ?? null,
+                        'stok'           => rand(2, 6),
+                        'category_id'    => $kategori->id,
+                    ]);
+                    $totalBuku++;
+                }
+
+                usleep(300000); // jeda 0,3 detik biar tidak kena throttle
+            }
         }
+
+        // ---------------- Fallback kalau API tidak bisa diakses ----------------
+        if ($totalBuku === 0) {
+            $this->command->warn('Google Books tidak bisa diakses. Memakai data contoh.');
+            $fiksi = Category::firstOrCreate(['nama_kategori' => 'Fiksi']);
+            foreach ([
+                ['Laskar Pelangi', 'Andrea Hirata', '9789793062792'],
+                ['Bumi Manusia', 'Pramoedya Ananta Toer', '9789799731234'],
+                ['Atomic Habits', 'James Clear', '9780735211292'],
+            ] as [$judul, $pengarang, $isbn]) {
+                Book::create([
+                    'judul' => $judul, 'pengarang' => $pengarang, 'isbn' => $isbn,
+                    'stok' => rand(2, 6), 'category_id' => $fiksi->id,
+                    'foto_sampul' => "https://covers.openlibrary.org/b/isbn/{$isbn}-L.jpg",
+                ]);
+            }
+            $totalBuku = 3;
+        }
+
+        $this->command->info("Selesai! Total {$totalBuku} buku.");
     }
 }

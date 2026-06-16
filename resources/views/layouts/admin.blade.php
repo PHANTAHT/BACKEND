@@ -9,9 +9,9 @@
          :class="open ? 'translate-x-0' : '-translate-x-full'">
     <div class="flex h-full flex-col">
       <div class="flex items-center gap-2.5 px-6 py-5">
-        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-burgundy text-cream font-display text-lg font-semibold">P</span>
+        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-burgundy text-cream font-display text-lg font-semibold">LH</span>
         <div>
-          <p class="font-display text-lg font-semibold leading-none text-cream">Pustaka</p>
+          <p class="font-display text-lg font-semibold leading-none text-cream">LibHub</p>
           <p class="text-[11px] uppercase tracking-wider text-cream/45">Panel Admin</p>
         </div>
       </div>

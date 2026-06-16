@@ -22,6 +22,7 @@
       <div class="flex items-center gap-3">
         @php
           $bmap = [
+            'pending_payment' => ['Menunggu Pembayaran', 'bg-yellow-100 text-yellow-700'],
             'reserved'=>['Aktif','bg-amber-100 text-amber-700'],
             'completed'=>['Selesai','bg-green-100 text-green-700'],
             'cancelled'=>['Dibatalkan','bg-gray-100 text-gray-600'],
@@ -30,6 +31,12 @@
           [$lbl,$cls] = $bmap[$booking->status];
         @endphp
         <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $cls }}">{{ $lbl }}</span>
+        @if($booking->status === 'pending_payment')
+            <a href="{{ route('member.booking.pay', $booking) }}"
+              class="rounded-lg border border-burgundy bg-burgundy px-3 py-1.5 text-xs font-semibold text-white hover:bg-maroon transition">
+                Bayar Sekarang
+            </a>
+        @endif
         @if($booking->status === 'reserved')
           <form method="POST" action="{{ route('member.booking.cancel', $booking) }}">
             @csrf @method('PATCH')

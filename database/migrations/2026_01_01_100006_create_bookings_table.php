@@ -12,7 +12,11 @@ return new class extends Migration {
             $table->foreignId('book_id')->constrained('books')->cascadeOnDelete();
             $table->date('tanggal_booking');
             $table->date('tanggal_expired');
-            $table->enum('status', ['reserved', 'completed', 'cancelled', 'expired'])->default('reserved');
+            $table->enum('status', ['pending_payment', 'reserved', 'completed', 'cancelled', 'expired'])->default('reserved');
+            $table->date('tanggal_rencana_kembali')->nullable();
+            $table->string('midtrans_order_id')->nullable()->unique();
+            $table->string('snap_token')->nullable();
+            $table->string('payment_status')->default('unpaid');
             $table->timestamps();
         });
     }

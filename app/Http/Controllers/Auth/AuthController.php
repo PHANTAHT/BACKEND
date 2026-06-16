@@ -29,6 +29,19 @@ class AuthController extends Controller
         }
 
         $request->session()->regenerate();
+        $user = Auth::user();
+        if (is_null($user->email_verified_at)) {
+            Auth::logout();
+            $request->session()->put('otp_user_id', $user->id);
+
+            $otp = app(\App\Services\OtpService::class);
+            if ($otp->secondsUntilResend($user) === 0) {
+                $otp->send($user);
+            }
+
+            return redirect()->route('otp.show')
+                ->with('info', 'Verifikasi email kamu dulu. Kode sudah dikirim.');
+        }
 
         return redirect()->intended(
             Auth::user()->isAdmin() ? route('admin.dashboard') : route('member.home')
@@ -59,10 +72,12 @@ class AuthController extends Controller
             'role' => 'anggota',
         ]);
 
-        Auth::login($user);
-        $request->session()->regenerate();
+        // Jangan login dulu — kirim kode OTP ke email.
+        $request->session()->put('otp_user_id', $user->id);
+        app(\App\Services\OtpService::class)->send($user);
 
-        return redirect()->route('member.home')->with('status', 'Akun berhasil dibuat. Selamat datang!');
+        return redirect()->route('otp.show')
+            ->with('status', 'Kami mengirim kode verifikasi ke email kamu.');
     }
 
     public function logout(Request $request)
