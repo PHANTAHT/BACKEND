@@ -1,153 +1,58 @@
-# 📚 Pustaka — Sistem Informasi Peminjaman Buku Perpustakaan
+<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-Aplikasi web perpustakaan berbasis **Laravel 13 + Tailwind CSS** untuk mengelola
-peminjaman buku, booking online, denda keterlambatan, dan katalog buku.
+<p align="center">
+<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+</p>
 
-Dibuat oleh **Kelompok 3** sebagai proyek Web Framework Development.
+## About Laravel
 
----
+Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
 
-## ✨ Fitur
+- [Simple, fast routing engine](https://laravel.com/docs/routing).
+- [Powerful dependency injection container](https://laravel.com/docs/container).
+- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
+- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
+- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
+- [Robust background job processing](https://laravel.com/docs/queues).
+- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
 
-**Anggota (member)**
-- Landing page dengan katalog buku populer
-- Registrasi & login mandiri (email + password)
-- Tombol **"Login dengan Google"** (UI sudah ada, lihat catatan di bawah)
-- Cari & filter katalog buku (judul / pengarang / ISBN, kategori, "tersedia saja")
-- Detail buku + **booking online** → dapat **kode booking** (stok ditahan sementara)
-- Riwayat peminjaman pribadi & status denda
+Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
-**Admin**
-- Dashboard ringkasan (buku, anggota, peminjaman, denda)
-- CRUD Buku, Kategori, dan Anggota
-- **Autofill data buku dari Google Books API** berdasarkan ISBN (External API)
-- Konfirmasi peminjaman lewat **scan/input kode booking**
-- Konfirmasi pengembalian + **hitung denda otomatis** jika terlambat
-- Riwayat transaksi & penandaan denda lunas
+## Learning Laravel
 
-**API (REST, untuk aplikasi mobile)**
-- `GET /api/books`, `GET /api/books/{id}` — publik
-- `GET /api/loans`, `GET /api/user` — butuh token (Sanctum)
+Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
 
----
+In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
 
-## 🎨 Color Palette
+You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
 
-| Warna | Hex | Pemakaian |
-|-------|-----|-----------|
-| Burgundy | `#800B38` | Warna utama |
-| Maroon gelap | `#541A19` | Teks & aksen |
-| Cream | `#F2E2D3` | Sekunder |
-| Cream terang | `#FBF7F0` | **Background** |
-| Sand | `#DDC3AA` | Pendukung |
-| Gold | `#B0824A` | Aksen tambahan |
+## Agentic Development
 
-Font: **Fraunces** (judul) + **Inter** (teks). Tailwind dimuat via CDN — tidak perlu `npm`.
-
----
-
-## 🚀 Cara Menjalankan
-
-> Butuh **PHP 8.2+** dan **Composer**.
+Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
 
 ```bash
-# 1. Install dependency PHP
-composer install
+composer require laravel/boost --dev
 
-# 2. Siapkan environment
-cp .env.example .env
-php artisan key:generate
-
-# 3. Database (default SQLite — paling mudah, tanpa setup)
-#    File database/database.sqlite sudah disiapkan.
-php artisan migrate --seed
-
-# 4. Symlink storage (agar foto sampul yang diunggah tampil)
-php artisan storage:link
-
-# 5. Jalankan server
-php artisan serve
+php artisan boost:install
 ```
 
-Buka **http://localhost:8000**.
+Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
 
-### Pakai MySQL (sesuai proposal)
-Ganti bagian DB di `.env`:
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=pustaka
-DB_USERNAME=root
-DB_PASSWORD=
-```
-Buat database `pustaka` lalu jalankan `php artisan migrate --seed`.
+## Contributing
 
----
+Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
 
-## 🔑 Akun Default (hasil seeder)
+## Code of Conduct
 
-| Role | Email | Password |
-|------|-------|----------|
-| Admin | `admin@pustaka.test` | `password` |
-| Anggota | `sean@pustaka.test` | `password` |
-| Anggota | `robert@pustaka.test` | `password` |
-| Anggota | `nelson@pustaka.test` | `password` |
+In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
 
----
+## Security Vulnerabilities
 
-## 🟡 Catatan: Login dengan Google
+If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
-Tombol **"Login dengan Google"** sudah tampil di halaman login & register, tetapi
-**belum aktif** (sesuai permintaan — kredensial Google belum tersedia). Saat diklik,
-muncul pesan bahwa fitur belum aktif.
+## License
 
-**Cara mengaktifkan nanti:**
-```bash
-composer require laravel/socialite
-```
-Lalu isi `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan `GOOGLE_REDIRECT_URI` di `.env`
-(lihat contoh di `.env.example`), dan lengkapi logika di
-`app/Http/Controllers/Auth/GoogleController.php`.
-
----
-
-## 🔌 API & Token
-
-Endpoint publik tidak butuh token. Untuk endpoint privat, buat token Sanctum.
-Jika API belum terpasang, jalankan:
-```bash
-php artisan install:api
-```
-Contoh akses publik:
-```bash
-curl http://localhost:8000/api/books
-```
-
----
-
-## 👥 Pembagian Tugas (Kelompok 3)
-
-| NRP | Nama | Tugas |
-|-----|------|-------|
-| C14240178 | Daniel Bennet Widjaja | CRUD |
-| C14240129 | Robert Leonardo Sanjaya | Implementasi Auth & CRUD |
-| C14240092 | Sean Vandana Sanjaya | Implementasi Auth & CRUD |
-| C14240041 | Nelson Susanto | Middleware & API |
-| C14240119 | Meylfin Yolfianuel Wijaya | Styling (Responsive) & Deployment |
-
----
-
-## 🗂️ Struktur Penting
-
-```
-app/Http/Controllers/   Auth, Member, Admin, Api
-app/Services/           GoogleBooksService.php (External API)
-app/Http/Middleware/    EnsureRole.php (middleware role)
-resources/views/        landing, auth, member, admin, layouts, partials
-database/migrations/    users, books, categories, loans, loan_items, fines, bookings
-database/seeders/       DatabaseSeeder.php (admin, anggota, kategori, buku)
-routes/web.php          rute web
-routes/api.php          rute API
-config/perpustakaan.php durasi pinjam, denda/hari, masa booking
-```
+The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
